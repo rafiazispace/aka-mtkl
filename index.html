@@ -1,18 +1,24 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Analisis Merge Sort: Iteratif vs Rekursif — Studi Kasus Jumlah Penduduk</title>
-  <meta name="description" content="Aplikasi web interaktif untuk membandingkan efisiensi waktu eksekusi algoritma Merge Sort Iteratif (Bottom-Up) dan Rekursif (Top-Down) pada data jumlah penduduk berdasarkan wilayah." />
+  <meta name="description"
+    content="Aplikasi web interaktif untuk membandingkan efisiensi waktu eksekusi algoritma Merge Sort Iteratif (Bottom-Up) dan Rekursif (Top-Down) pada data jumlah penduduk berdasarkan wilayah." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+    rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
   <script src="app.js" defer></script>
 </head>
+
 <body>
+  <div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div>
   <a class="skip-link" href="#main-content">Langsung ke konten utama</a>
 
   <header class="site-header">
@@ -24,8 +30,8 @@
       </div>
       <h1>Analisis Perbandingan Efisiensi Merge Sort: Iteratif vs Rekursif</h1>
       <p class="header-subtitle">
-        Studi Kasus: Pengurutan data jumlah penduduk berdasarkan wilayah menggunakan pendekatan
-        <strong>Bottom-Up (Iteratif)</strong> dan <strong>Top-Down (Rekursif)</strong> dengan pengukuran empiris <code>performance.now()</code>.
+        Pengurutan data jumlah penduduk berdasarkan wilayah menggunakan pendekatan
+        <strong>Bottom-Up (Iteratif)</strong> dan <strong>Top-Down (Rekursif)</strong> dengan pengukuran empiris.
       </p>
     </div>
   </header>
@@ -38,17 +44,20 @@
         <span class="tag">Merge Sort</span>
       </div>
       <p class="case-description">
-        Mengurutkan daftar wilayah beserta jumlah penduduknya dari populasi terkecil ke terbesar (ascending) maupun sebaliknya (descending). Kedua pendekatan memiliki kompleksitas waktu asimtotik yang sama secara teori, namun berbeda pada mekanisme eksekusi di memori: perulangan <code>while</code> dibanding tumpukan pemanggilan rekursi.
+        Mengurutkan daftar wilayah beserta jumlah penduduknya dari populasi terkecil ke terbesar maupun sebaliknya.
+        Kedua pendekatan memiliki kompleksitas waktu asimtotik yang sama secara teori, namun berbeda pada mekanisme
+        eksekusi di memori: perulangan while dibandingkan tumpukan pemanggilan rekursi.
       </p>
 
       <div class="algo-grid">
         <article class="algo-card">
           <div class="algo-card-header">
-            <h3>1. Pendekatan Iteratif (<code>Bottom-Up</code>)</h3>
+            <h3>1. Pendekatan Iteratif (Bottom-Up)</h3>
             <span class="algo-pill pill-iterative">Iteratif</span>
           </div>
           <p>
-            Menggunakan perulangan <code>while</code> untuk menggabungkan sub-array yang telah terurut secara berpasangan, dimulai dari sub-array ukuran 1 hingga mencakup seluruh array.
+            Menggunakan perulangan while untuk menggabungkan sub-array yang telah terurut secara berpasangan, dimulai
+            dari sub-array ukuran 1 hingga mencakup seluruh array.
           </p>
           <dl class="complexity-list">
             <div>
@@ -68,11 +77,12 @@
 
         <article class="algo-card">
           <div class="algo-card-header">
-            <h3>2. Pendekatan Rekursif (<code>Top-Down</code>)</h3>
+            <h3>2. Pendekatan Rekursif (Top-Down)</h3>
             <span class="algo-pill pill-recursive">Rekursif</span>
           </div>
           <p>
-            Menggunakan rekursi untuk memecah array menjadi dua bagian secara berulang hingga ukuran 1, lalu menggabungkannya kembali secara terurut.
+            Menggunakan rekursi untuk memecah array menjadi dua bagian secara berulang hingga ukuran 1, lalu
+            menggabungkannya kembali secara terurut.
           </p>
           <dl class="complexity-list">
             <div>
@@ -93,7 +103,7 @@
     </section>
 
     <!-- Section 2: Simulasi Interaktif Langkah Demi Langkah -->
-    <section class="card visualizer-section" aria-labelledby="visualizer-heading">
+    <section class="card visualizer-section reveal-section" aria-labelledby="visualizer-heading">
       <div class="section-header">
         <div>
           <h2 id="visualizer-heading">Simulasi Langkah Merge Sort</h2>
@@ -134,12 +144,13 @@
       </div>
 
       <div id="sim-narration" class="status-banner" aria-live="polite">
-        Klik <strong>Putar Otomatis</strong> atau <strong>Langkah Berikutnya</strong> untuk melihat alur eksekusi algoritma.
+        Klik <strong>Putar Otomatis</strong> atau <strong>Langkah Berikutnya</strong> untuk melihat alur eksekusi
+        algoritma.
       </div>
     </section>
 
     <!-- Section 3: Panel Kendali Pengujian -->
-    <section class="card control-section" aria-labelledby="control-heading">
+    <section class="card control-section reveal-section" aria-labelledby="control-heading">
       <div class="section-header">
         <h2 id="control-heading">Panel Kendali Pengujian Empiris</h2>
         <span class="tag">Client-Side Benchmark</span>
@@ -149,27 +160,12 @@
         <div class="form-grid">
           <div class="form-group">
             <label for="input-size">Ukuran Input (N)</label>
-            <input
-              type="number"
-              id="input-size"
-              name="inputSize"
-              min="1"
-              max="200000"
-              step="1"
-              value="1000"
-              required
-              aria-describedby="input-size-hint"
-            />
-            <input
-              type="range"
-              id="input-size-slider"
-              min="10"
-              max="50000"
-              step="10"
-              value="1000"
-              aria-label="Penggeser cepat ukuran input N"
-            />
-            <span id="input-size-hint" class="field-hint">Geser atau ketik nilai antara 1 hingga 200.000 data wilayah</span>
+            <input type="number" id="input-size" name="inputSize" min="1" max="200000" step="1" value="1000" required
+              aria-describedby="input-size-hint" />
+            <input type="range" id="input-size-slider" min="10" max="50000" step="10" value="1000"
+              aria-label="Penggeser cepat ukuran input N" />
+            <span id="input-size-hint" class="field-hint">Geser atau ketik nilai antara 1 hingga 200.000 data
+              wilayah</span>
             <div class="preset-chips" role="group" aria-label="Preset ukuran input N">
               <button type="button" class="chip-btn" data-n="10">10</button>
               <button type="button" class="chip-btn" data-n="100">100</button>
@@ -239,7 +235,7 @@
     </section>
 
     <!-- Section 4: Ringkasan Hasil Terakhir & Pratinjau Data Wilayah -->
-    <section class="card preview-section" aria-labelledby="preview-heading">
+    <section class="card preview-section reveal-section" aria-labelledby="preview-heading">
       <div class="section-header">
         <h2 id="preview-heading">Pratinjau Data Penduduk Wilayah (Uji Terakhir)</h2>
         <span id="validation-badge" class="badge badge-neutral">Belum ada data</span>
@@ -265,12 +261,13 @@
       </div>
 
       <div id="sample-preview" class="sample-preview">
-        <p class="empty-state">Jalankan pengujian untuk melihat cuplikan data wilayah sebelum dan sesudah pengurutan.</p>
+        <p class="empty-state">Jalankan pengujian untuk melihat cuplikan data wilayah sebelum dan sesudah pengurutan.
+        </p>
       </div>
     </section>
 
     <!-- Section 5: Visualisasi Grafik Running Time -->
-    <section class="card chart-section" aria-labelledby="chart-heading">
+    <section class="card chart-section reveal-section" aria-labelledby="chart-heading">
       <div class="section-header">
         <div>
           <h2 id="chart-heading">Visualisasi Grafik Running Time</h2>
@@ -292,12 +289,13 @@
         </div>
       </div>
       <div class="chart-wrapper">
-        <canvas id="runtime-chart" aria-label="Grafik perbandingan running time Merge Sort Iteratif dan Rekursif"></canvas>
+        <canvas id="runtime-chart"
+          aria-label="Grafik perbandingan running time Merge Sort Iteratif dan Rekursif"></canvas>
       </div>
     </section>
 
     <!-- Section 6: Tabel Perbandingan Running Time -->
-    <section class="card table-section" aria-labelledby="table-heading">
+    <section class="card table-section reveal-section" aria-labelledby="table-heading">
       <div class="section-header">
         <div>
           <h2 id="table-heading">Tabel Perbandingan Running Time</h2>
@@ -338,8 +336,10 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <p>Tugas Besar Analisis Kompleksitas Algoritma (AKA) &mdash; Semester Ganjil 2026/2027</p>
-      <p>Referensi: Cormen, T. H., Leiserson, C. E., Rivest, R. L., &amp; Stein, C. (2022). <em>Introduction to Algorithms</em> (4th ed.). MIT Press.</p>
+      <p>Referensi: Cormen, T. H., Leiserson, C. E., Rivest, R. L., &amp; Stein, C. (2022). <em>Introduction to
+          Algorithms</em> (4th ed.). MIT Press.</p>
     </div>
   </footer>
 </body>
+
 </html>

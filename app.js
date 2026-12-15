@@ -1056,10 +1056,55 @@
 
   exportCsvBtn.addEventListener('click', exportHistoryCsv);
 
-  // Initialize simulator and empty chart on DOM ready
+  // Initialize simulator, scroll effects, and empty chart on DOM ready
+  function initScrollInteractions() {
+    const revealEls = Array.from(document.querySelectorAll('.reveal-section'));
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReduced || !('IntersectionObserver' in window)) {
+      revealEls.forEach((el) => el.classList.add('is-visible'));
+    } else {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
+      );
+
+      revealEls.forEach((el) => observer.observe(el));
+    }
+
+    let ticking = false;
+    function updateScrollProgress() {
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(1, Math.max(0, window.scrollY / docHeight)) : 0;
+      document.documentElement.style.setProperty('--scroll-pct', pct.toFixed(4));
+      ticking = false;
+    }
+
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!ticking) {
+          window.requestAnimationFrame(updateScrollProgress);
+          ticking = true;
+        }
+      },
+      { passive: true }
+    );
+
+    updateScrollProgress();
+  }
+
   window.addEventListener('DOMContentLoaded', () => {
     state.sim.baseData = createSimSample();
     rebuildSimSteps(true);
     renderChart();
+    initScrollInteractions();
   });
 })();
