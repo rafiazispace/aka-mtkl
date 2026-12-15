@@ -15,11 +15,14 @@
   --color-error-text: #8B1E1E;
   --color-error-border: #E5A9A9;
 
-  --radius-sm: 6px;
+  --color-border-hairline: rgba(18, 59, 54, 0.14);
+  --color-border-strong: #A9CDB8;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
-  --shadow-sm: 0 2px 8px rgba(18, 59, 54, 0.06);
-  --shadow-md: 0 6px 20px rgba(18, 59, 54, 0.08);
+  --shadow-sm: 0 1px 3px rgba(18, 59, 54, 0.06);
   --font-display: 'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, sans-serif;
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -98,17 +101,37 @@ code {
 .header-badge-row {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.5rem;
   margin-bottom: 0.75rem;
 }
 
+.meta-label {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--color-sage);
+}
+
+.meta-sep {
+  color: rgba(169, 205, 184, 0.45);
+  font-size: 0.8rem;
+}
+
+.meta-count {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
 .site-header h1 {
   margin: 0 0 0.65rem;
-  font-size: clamp(1.55rem, 2.9vw, 2.25rem);
-  font-weight: 800;
+  font-size: clamp(1.55rem, 2.9vw, 2.2rem);
+  font-weight: 600;
   line-height: 1.2;
   color: var(--color-white);
-  letter-spacing: -0.025em;
+  letter-spacing: -0.02em;
 }
 
 .header-subtitle {
@@ -169,13 +192,10 @@ code {
 }
 
 .tag {
+  font-family: var(--font-mono);
   font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--color-teal);
-  background-color: var(--color-bg);
-  border: 1px solid var(--color-sage);
-  padding: 0.2rem 0.65rem;
-  border-radius: var(--radius-sm);
+  font-weight: 500;
+  color: var(--color-text-muted);
 }
 
 /* Main Layout */
@@ -187,15 +207,10 @@ code {
 
 .card {
   background-color: var(--color-surface);
-  border: 1px solid var(--color-sage);
+  border: 1px solid var(--color-border-hairline);
   border-radius: var(--radius-lg);
   padding: 1.5rem;
   box-shadow: var(--shadow-sm);
-  transition: box-shadow 0.2s ease;
-}
-
-.card:hover {
-  box-shadow: var(--shadow-md);
 }
 
 .section-header {
@@ -209,8 +224,8 @@ code {
 
 .section-header h2 {
   margin: 0;
-  font-size: 1.3rem;
-  font-weight: 700;
+  font-size: 1.25rem;
+  font-weight: 600;
   color: var(--color-forest);
   letter-spacing: -0.015em;
 }
@@ -235,9 +250,9 @@ code {
 
 .algo-card {
   background-color: var(--color-surface-elevated);
-  border: 1px solid var(--color-sage);
+  border: 1px solid var(--color-border-hairline);
   border-radius: var(--radius-md);
-  padding: 1.15rem 1.25rem;
+  padding: 1.25rem;
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -373,7 +388,7 @@ code {
   background-color: var(--color-sage);
   border: 1.5px solid var(--color-teal);
   border-radius: 6px 6px 2px 2px;
-  transition: height 0.25s ease, background-color 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+  transition: background-color 0.2s var(--ease-out), transform 0.2s var(--ease-out), border-color 0.2s var(--ease-out);
 }
 
 .sim-bar-col.is-left .sim-bar-fill {
@@ -715,20 +730,18 @@ select:focus {
 
 .metric-box {
   background-color: var(--color-surface-elevated);
-  border: 1px solid var(--color-sage);
+  border: 1px solid var(--color-border-hairline);
   border-radius: var(--radius-md);
-  padding: 0.9rem 1rem;
+  padding: 1rem;
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
 }
 
 .metric-label {
-  font-size: 0.78rem;
-  font-weight: 600;
+  font-size: 0.8rem;
+  font-weight: 500;
   color: var(--color-text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
 }
 
 .metric-value {
@@ -740,7 +753,7 @@ select:focus {
 
 .sample-preview {
   background-color: var(--color-surface-elevated);
-  border: 1px solid var(--color-sage);
+  border: 1px solid var(--color-border-hairline);
   border-radius: var(--radius-md);
   padding: 1rem;
 }

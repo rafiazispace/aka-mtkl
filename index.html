@@ -7,7 +7,7 @@
   <meta name="description" content="Aplikasi web interaktif untuk membandingkan efisiensi waktu eksekusi algoritma Merge Sort Iteratif (Bottom-Up) dan Rekursif (Top-Down) pada data jumlah penduduk berdasarkan wilayah." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
   <script src="app.js" defer></script>
@@ -18,8 +18,9 @@
   <header class="site-header">
     <div class="container header-inner">
       <div class="header-badge-row">
-        <span class="badge badge-accent">Tugas Besar AKA</span>
-        <span class="badge badge-outline">Semester Ganjil 2026/2027</span>
+        <span class="meta-label">Tugas Besar AKA</span>
+        <span class="meta-sep" aria-hidden="true">/</span>
+        <span class="meta-label">Semester Ganjil 2026/2027</span>
       </div>
       <h1>Analisis Perbandingan Efisiensi Merge Sort: Iteratif vs Rekursif</h1>
       <p class="header-subtitle">
@@ -37,7 +38,7 @@
         <span class="tag">Merge Sort</span>
       </div>
       <p class="case-description">
-        Mengurutkan daftar wilayah beserta jumlah penduduknya dari populasi terkecil ke terbesar (<em>ascending</em>) maupun sebaliknya (<em>descending</em>). Kedua pendekatan memiliki kompleksitas waktu asimtotik yang sama secara teori, namun memiliki perbedaan karakteristik eksekusi di memori (perulangan <code>while</code> vs tumpukan pemanggilan rekursi).
+        Mengurutkan daftar wilayah beserta jumlah penduduknya dari populasi terkecil ke terbesar (ascending) maupun sebaliknya (descending). Kedua pendekatan memiliki kompleksitas waktu asimtotik yang sama secara teori, namun berbeda pada mekanisme eksekusi di memori: perulangan <code>while</code> dibanding tumpukan pemanggilan rekursi.
       </p>
 
       <div class="algo-grid">
@@ -168,7 +169,7 @@
               value="1000"
               aria-label="Penggeser cepat ukuran input N"
             />
-            <span id="input-size-hint" class="field-hint">Geser atau ketik nilai antara 1 hingga 200.000 data wilayah.</span>
+            <span id="input-size-hint" class="field-hint">Geser atau ketik nilai antara 1 hingga 200.000 data wilayah</span>
             <div class="preset-chips" role="group" aria-label="Preset ukuran input N">
               <button type="button" class="chip-btn" data-n="10">10</button>
               <button type="button" class="chip-btn" data-n="100">100</button>
@@ -186,7 +187,7 @@
               <option value="best">Best Case (Sudah Terurut)</option>
               <option value="worst">Worst Case (Terurut Terbalik)</option>
             </select>
-            <span class="field-hint">Menentukan kondisi awal distribusi jumlah penduduk sebelum diurutkan.</span>
+            <span class="field-hint">Menentukan kondisi awal distribusi jumlah penduduk sebelum diurutkan</span>
           </div>
 
           <div class="form-group">
@@ -195,7 +196,7 @@
               <option value="asc" selected>Terkecil ke Terbesar (Ascending)</option>
               <option value="desc">Terbesar ke Terkecil (Descending)</option>
             </select>
-            <span class="field-hint">Mengurutkan wilayah berdasarkan jumlah penduduk.</span>
+            <span class="field-hint">Mengurutkan wilayah berdasarkan jumlah penduduk</span>
           </div>
 
           <fieldset class="form-group method-fieldset">
@@ -303,7 +304,7 @@
           <p class="section-subtitle">Riwayat pengujian empiris secara real-time</p>
         </div>
         <div class="table-actions">
-          <span id="history-count" class="badge badge-outline">0 Pengujian</span>
+          <span id="history-count" class="meta-count">0 Pengujian</span>
           <button type="button" id="export-csv-btn" class="btn btn-secondary btn-sm" disabled>
             Unduh CSV
           </button>
