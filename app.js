@@ -14,18 +14,39 @@
     'Kota Mandiri'
   ];
 
+  const SIM_REGIONS = [
+    'Wil. A',
+    'Wil. B',
+    'Wil. C',
+    'Wil. D',
+    'Wil. E',
+    'Wil. F',
+    'Wil. G',
+    'Wil. H'
+  ];
+
   const MAX_N = 200000;
   const BATCH_SIZES = [10, 100, 500, 1000, 5000, 10000];
 
   const state = {
     history: [],
     chart: null,
-    isRunning: false
+    isRunning: false,
+    chartScale: 'linear',
+    chartFilter: 'all',
+    sim: {
+      mode: 'iterative',
+      baseData: [],
+      steps: [],
+      stepIndex: 0,
+      timerId: null
+    }
   };
 
-  // DOM Elements
+  // Benchmark DOM Elements
   const form = document.getElementById('benchmark-form');
   const inputSizeEl = document.getElementById('input-size');
+  const inputSizeSliderEl = document.getElementById('input-size-slider');
   const scenarioSelectEl = document.getElementById('scenario-select');
   const orderSelectEl = document.getElementById('order-select');
   const presetButtons = Array.from(document.querySelectorAll('.chip-btn'));
@@ -44,15 +65,26 @@
 
   const resultsTbodyEl = document.getElementById('results-tbody');
   const historyCountEl = document.getElementById('history-count');
+  const exportCsvBtn = document.getElementById('export-csv-btn');
   const chartCanvas = document.getElementById('runtime-chart');
+  const chartScenarioFilterEl = document.getElementById('chart-scenario-filter');
+  const chartScaleBtn = document.getElementById('chart-scale-btn');
 
-  /**
-   * Generates a dataset of regional population records.
-   * @param {number} n
-   * @param {'best'|'average'|'worst'} scenario
-   * @param {'asc'|'desc'} order
-   * @returns {Array<{id: number, region: string, population: number}>}
-   */
+  // Simulation DOM Elements
+  const simModeBtns = Array.from(document.querySelectorAll('[data-sim-mode]'));
+  const simBarsEl = document.getElementById('sim-bars');
+  const simPlayBtn = document.getElementById('sim-play-btn');
+  const simStepBtn = document.getElementById('sim-step-btn');
+  const simShuffleBtn = document.getElementById('sim-shuffle-btn');
+  const simResetBtn = document.getElementById('sim-reset-btn');
+  const simSpeedEl = document.getElementById('sim-speed');
+  const simStepCounterEl = document.getElementById('sim-step-counter');
+  const simNarrationEl = document.getElementById('sim-narration');
+
+  /* ==========================================================================
+     1. Core Merge Sort Algorithms & Dataset Generator
+     ========================================================================== */
+
   function generatePopulationDataset(n, scenario, order) {
     const dataset = new Array(n);
     const minPop = 12500;
@@ -72,7 +104,6 @@
           ? minPop + (n - 1 - i) * step
           : minPop + i * step;
       } else {
-        // Average case: pseudo-random population between 12,500 and 5,000,000
         population = minPop + Math.floor(Math.random() * 4987500);
       }
 
@@ -86,10 +117,6 @@
     return dataset;
   }
 
-  /**
-   * Compares two population values based on sort direction.
-   * Preserves stability (<= 0 keeps left element first).
-   */
   function shouldTakeLeft(leftItem, rightItem, order) {
     if (order === 'asc') {
       return leftItem.population <= rightItem.population;
@@ -97,9 +124,6 @@
     return leftItem.population >= rightItem.population;
   }
 
-  /**
-   * Merges two sorted subarrays arr[left..mid] and arr[mid+1..right] using aux buffer.
-   */
   function merge(arr, aux, left, mid, right, order) {
     for (let k = left; k <= right; k++) {
       aux[k] = arr[k];
@@ -133,12 +157,6 @@
     }
   }
 
-  /**
-   * Iterative Bottom-Up Merge Sort using while loops.
-   * @param {Array} arr
-   * @param {'asc'|'desc'} order
-   * @returns {Array}
-   */
   function mergeSortIterative(arr, order) {
     const n = arr.length;
     if (n <= 1) return arr;
@@ -166,12 +184,6 @@
     return arr;
   }
 
-  /**
-   * Recursive Top-Down Merge Sort.
-   * @param {Array} arr
-   * @param {'asc'|'desc'} order
-   * @returns {Array}
-   */
   function mergeSortRecursive(arr, order) {
     const n = arr.length;
     if (n <= 1) return arr;
@@ -190,9 +202,6 @@
     return arr;
   }
 
-  /**
-   * Verifies that array is sorted in the requested direction.
-   */
   function isSortedCorrectly(arr, order) {
     for (let i = 1; i < arr.length; i++) {
       if (order === 'asc' && arr[i - 1].population > arr[i].population) {
@@ -205,9 +214,6 @@
     return true;
   }
 
-  /**
-   * Verifies that two sorted arrays have identical elements in identical order.
-   */
   function areOutputsIdentical(arrA, arrB) {
     if (arrA.length !== arrB.length) return false;
     for (let i = 0; i < arrA.length; i++) {
@@ -217,6 +223,269 @@
     }
     return true;
   }
+
+  /* ==========================================================================
+     2. Interactive Step-by-Step Merge Sort Simulator (8 Sample Regions)
+     ========================================================================== */
+
+  function createSimSample() {
+    const values = [78, 24, 92, 41, 63, 18, 85, 52];
+    // Shuffle values for fresh visual variety
+    for (let i = values.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = values[i];
+      values[i] = values[j];
+      values[j] = tmp;
+    }
+    return values.map((val, idx) => ({
+      label: SIM_REGIONS[idx],
+      value: val
+    }));
+  }
+
+  function cloneSimItems(items) {
+    return items.map((item) => ({ label: item.label, value: item.value }));
+  }
+
+  function buildIterativeSteps(initial) {
+    const arr = cloneSimItems(initial);
+    const n = arr.length;
+    const steps = [
+      {
+        items: cloneSimItems(arr),
+        leftRange: null,
+        rightRange: null,
+        mergedRange: null,
+        text: 'Kondisi awal: 8 sub-array berukuran 1 siap digabungkan secara berpasangan (Bottom-Up).'
+      }
+    ];
+
+    let currSize = 1;
+    while (currSize < n) {
+      let leftStart = 0;
+      while (leftStart < n - 1) {
+        const mid = Math.min(leftStart + currSize - 1, n - 1);
+        const rightEnd = Math.min(leftStart + 2 * currSize - 1, n - 1);
+
+        if (mid < rightEnd) {
+          steps.push({
+            items: cloneSimItems(arr),
+            leftRange: [leftStart, mid],
+            rightRange: [mid + 1, rightEnd],
+            mergedRange: null,
+            text: `Iteratif (ukuran = ${currSize}): membandingkan sub-array [${leftStart}..${mid}] dan [${mid + 1}..${rightEnd}].`
+          });
+
+          const leftPart = arr.slice(leftStart, mid + 1);
+          const rightPart = arr.slice(mid + 1, rightEnd + 1);
+          let i = 0;
+          let j = 0;
+          let k = leftStart;
+          while (i < leftPart.length && j < rightPart.length) {
+            if (leftPart[i].value <= rightPart[j].value) {
+              arr[k++] = leftPart[i++];
+            } else {
+              arr[k++] = rightPart[j++];
+            }
+          }
+          while (i < leftPart.length) arr[k++] = leftPart[i++];
+          while (j < rightPart.length) arr[k++] = rightPart[j++];
+
+          steps.push({
+            items: cloneSimItems(arr),
+            leftRange: null,
+            rightRange: null,
+            mergedRange: [leftStart, rightEnd],
+            text: `Hasil penggabungan terurut pada rentang [${leftStart}..${rightEnd}].`
+          });
+        }
+
+        leftStart += 2 * currSize;
+      }
+      currSize *= 2;
+    }
+
+    steps.push({
+      items: cloneSimItems(arr),
+      leftRange: null,
+      rightRange: null,
+      mergedRange: [0, n - 1],
+      text: 'Selesai: Seluruh 8 wilayah telah terurut sempurna dengan pendekatan Iteratif Bottom-Up.'
+    });
+
+    return steps;
+  }
+
+  function buildRecursiveSteps(initial) {
+    const arr = cloneSimItems(initial);
+    const n = arr.length;
+    const steps = [
+      {
+        items: cloneSimItems(arr),
+        leftRange: null,
+        rightRange: null,
+        mergedRange: null,
+        text: 'Kondisi awal: Array akan dipecah secara rekursif menjadi dua bagian (Top-Down).'
+      }
+    ];
+
+    function sortTrace(left, right) {
+      if (left >= right) return;
+      const mid = left + Math.floor((right - left) / 2);
+
+      steps.push({
+        items: cloneSimItems(arr),
+        leftRange: [left, mid],
+        rightRange: [mid + 1, right],
+        mergedRange: null,
+        text: `Rekursif: memecah rentang [${left}..${right}] menjadi [${left}..${mid}] dan [${mid + 1}..${right}].`
+      });
+
+      sortTrace(left, mid);
+      sortTrace(mid + 1, right);
+
+      steps.push({
+        items: cloneSimItems(arr),
+        leftRange: [left, mid],
+        rightRange: [mid + 1, right],
+        mergedRange: null,
+        text: `Menggabungkan hasil rekursi [${left}..${mid}] dan [${mid + 1}..${right}].`
+      });
+
+      const leftPart = arr.slice(left, mid + 1);
+      const rightPart = arr.slice(mid + 1, right + 1);
+      let i = 0;
+      let j = 0;
+      let k = left;
+      while (i < leftPart.length && j < rightPart.length) {
+        if (leftPart[i].value <= rightPart[j].value) {
+          arr[k++] = leftPart[i++];
+        } else {
+          arr[k++] = rightPart[j++];
+        }
+      }
+      while (i < leftPart.length) arr[k++] = leftPart[i++];
+      while (j < rightPart.length) arr[k++] = rightPart[j++];
+
+      steps.push({
+        items: cloneSimItems(arr),
+        leftRange: null,
+        rightRange: null,
+        mergedRange: [left, right],
+        text: `Sub-array [${left}..${right}] selesai digabung dan terurut.`
+      });
+    }
+
+    sortTrace(0, n - 1);
+
+    steps.push({
+      items: cloneSimItems(arr),
+      leftRange: null,
+      rightRange: null,
+      mergedRange: [0, n - 1],
+      text: 'Selesai: Seluruh 8 wilayah telah terurut sempurna dengan pendekatan Rekursif Top-Down.'
+    });
+
+    return steps;
+  }
+
+  function inRange(idx, range) {
+    return range !== null && idx >= range[0] && idx <= range[1];
+  }
+
+  function renderSimulationStep() {
+    const step = state.sim.steps[state.sim.stepIndex];
+    if (!step) return;
+
+    simBarsEl.textContent = '';
+    const maxVal = 100;
+
+    step.items.forEach((item, idx) => {
+      const col = document.createElement('div');
+      col.className = 'sim-bar-col';
+
+      if (inRange(idx, step.leftRange)) {
+        col.classList.add('is-left');
+      } else if (inRange(idx, step.rightRange)) {
+        col.classList.add('is-right');
+      } else if (inRange(idx, step.mergedRange)) {
+        col.classList.add('is-merged');
+      }
+
+      const valLabel = document.createElement('span');
+      valLabel.className = 'sim-bar-value';
+      valLabel.textContent = `${item.value}k`;
+
+      const barFill = document.createElement('div');
+      barFill.className = 'sim-bar-fill';
+      const heightPct = Math.max(16, Math.round((item.value / maxVal) * 100));
+      barFill.style.height = `${heightPct}%`;
+
+      const nameLabel = document.createElement('span');
+      nameLabel.className = 'sim-bar-label';
+      nameLabel.textContent = item.label;
+
+      col.appendChild(valLabel);
+      col.appendChild(barFill);
+      col.appendChild(nameLabel);
+      simBarsEl.appendChild(col);
+    });
+
+    const totalSteps = Math.max(0, state.sim.steps.length - 1);
+    simStepCounterEl.textContent = `Langkah ${state.sim.stepIndex} / ${totalSteps}`;
+    simNarrationEl.textContent = step.text;
+
+    const atEnd = state.sim.stepIndex >= totalSteps;
+    simStepBtn.disabled = atEnd;
+  }
+
+  function stopSimPlayback() {
+    if (state.sim.timerId !== null) {
+      clearInterval(state.sim.timerId);
+      state.sim.timerId = null;
+    }
+    simPlayBtn.textContent = 'Putar Otomatis';
+  }
+
+  function rebuildSimSteps(keepIndexZero = true) {
+    stopSimPlayback();
+    state.sim.steps = state.sim.mode === 'iterative'
+      ? buildIterativeSteps(state.sim.baseData)
+      : buildRecursiveSteps(state.sim.baseData);
+
+    if (keepIndexZero) {
+      state.sim.stepIndex = 0;
+    }
+    renderSimulationStep();
+  }
+
+  function toggleSimPlayback() {
+    if (state.sim.timerId !== null) {
+      stopSimPlayback();
+      return;
+    }
+
+    if (state.sim.stepIndex >= state.sim.steps.length - 1) {
+      state.sim.stepIndex = 0;
+      renderSimulationStep();
+    }
+
+    simPlayBtn.textContent = 'Jeda';
+    const delay = Number(simSpeedEl.value) || 550;
+
+    state.sim.timerId = setInterval(() => {
+      if (state.sim.stepIndex < state.sim.steps.length - 1) {
+        state.sim.stepIndex++;
+        renderSimulationStep();
+      } else {
+        stopSimPlayback();
+      }
+    }, delay);
+  }
+
+  /* ==========================================================================
+     3. Formatting & Empirical Benchmark
+     ========================================================================== */
 
   function formatMs(ms) {
     if (ms === null || ms === undefined) return '—';
@@ -249,9 +518,6 @@
     }
   }
 
-  /**
-   * Runs a single benchmark for given parameters and updates UI.
-   */
   function executeBenchmark(n, scenario, order, method) {
     const baseDataset = generatePopulationDataset(n, scenario, order);
     let iterativeTime = null;
@@ -390,6 +656,7 @@
   function renderTable() {
     resultsTbodyEl.textContent = '';
     historyCountEl.textContent = `${state.history.length} Pengujian`;
+    exportCsvBtn.disabled = state.history.length === 0;
 
     if (state.history.length === 0) {
       const emptyRow = document.createElement('tr');
@@ -402,7 +669,6 @@
       return;
     }
 
-    // Show newest test at the top
     const rows = state.history.slice().reverse();
     rows.forEach((rec) => {
       const tr = document.createElement('tr');
@@ -438,12 +704,16 @@
   function renderChart() {
     if (typeof Chart === 'undefined') return;
 
-    const iterPoints = state.history
+    const filtered = state.chartFilter === 'all'
+      ? state.history
+      : state.history.filter((r) => r.scenario === state.chartFilter);
+
+    const iterPoints = filtered
       .filter((r) => r.iterativeTime !== null)
       .map((r) => ({ x: r.n, y: Number(r.iterativeTime.toFixed(4)) }))
       .sort((a, b) => a.x - b.x);
 
-    const recPoints = state.history
+    const recPoints = filtered
       .filter((r) => r.recursiveTime !== null)
       .map((r) => ({ x: r.n, y: Number(r.recursiveTime.toFixed(4)) }))
       .sort((a, b) => a.x - b.x);
@@ -495,7 +765,7 @@
               labels: {
                 color: '#123B36',
                 font: {
-                  family: 'Inter, sans-serif',
+                  family: 'Plus Jakarta Sans, sans-serif',
                   weight: '600'
                 }
               }
@@ -517,7 +787,7 @@
           },
           scales: {
             x: {
-              type: 'linear',
+              type: state.chartScale,
               title: {
                 display: true,
                 text: 'Ukuran Input (N)',
@@ -553,10 +823,50 @@
         }
       });
     } else {
+      state.chart.options.scales.x.type = state.chartScale;
       state.chart.data.datasets[0].data = iterPoints;
       state.chart.data.datasets[1].data = recPoints;
       state.chart.update();
     }
+  }
+
+  function exportHistoryCsv() {
+    if (state.history.length === 0) return;
+    const headers = [
+      'No',
+      'Ukuran_N',
+      'Skenario',
+      'Arah',
+      'Metode',
+      'Iteratif_ms',
+      'Rekursif_ms',
+      'Validasi'
+    ];
+    const lines = [headers.join(',')];
+
+    state.history.forEach((rec) => {
+      const row = [
+        rec.index,
+        rec.n,
+        getScenarioLabel(rec.scenario),
+        rec.order === 'asc' ? 'Ascending' : 'Descending',
+        getMethodLabel(rec.method),
+        rec.iterativeTime !== null ? rec.iterativeTime.toFixed(4) : '',
+        rec.recursiveTime !== null ? rec.recursiveTime.toFixed(4) : '',
+        `"${rec.validationText}"`
+      ];
+      lines.push(row.join(','));
+    });
+
+    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'hasil-benchmark-merge-sort.csv';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   }
 
   function showError(message) {
@@ -588,18 +898,81 @@
     });
   }
 
-  // Event Listeners
-  presetButtons.forEach((btn) => {
+  function syncInputSize(val) {
+    inputSizeEl.value = String(val);
+    if (val >= 10 && val <= 50000) {
+      inputSizeSliderEl.value = String(val);
+    }
+    syncPresetChips(val);
+    clearError();
+  }
+
+  /* ==========================================================================
+     4. Event Listeners
+     ========================================================================== */
+
+  // Simulation events
+  simModeBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
-      const val = Number(btn.dataset.n);
-      inputSizeEl.value = String(val);
-      syncPresetChips(val);
-      clearError();
+      const mode = btn.dataset.simMode;
+      if (mode === state.sim.mode) return;
+      state.sim.mode = mode;
+
+      simModeBtns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
+
+      rebuildSimSteps(true);
     });
   });
 
+  simPlayBtn.addEventListener('click', toggleSimPlayback);
+
+  simStepBtn.addEventListener('click', () => {
+    stopSimPlayback();
+    if (state.sim.stepIndex < state.sim.steps.length - 1) {
+      state.sim.stepIndex++;
+      renderSimulationStep();
+    }
+  });
+
+  simShuffleBtn.addEventListener('click', () => {
+    state.sim.baseData = createSimSample();
+    rebuildSimSteps(true);
+  });
+
+  simResetBtn.addEventListener('click', () => {
+    stopSimPlayback();
+    state.sim.stepIndex = 0;
+    renderSimulationStep();
+  });
+
+  simSpeedEl.addEventListener('input', () => {
+    if (state.sim.timerId !== null) {
+      stopSimPlayback();
+      toggleSimPlayback();
+    }
+  });
+
+  // Benchmark control events
+  presetButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      syncInputSize(Number(btn.dataset.n));
+    });
+  });
+
+  inputSizeSliderEl.addEventListener('input', () => {
+    syncInputSize(Number(inputSizeSliderEl.value));
+  });
+
   inputSizeEl.addEventListener('input', () => {
-    syncPresetChips(Number(inputSizeEl.value));
+    const val = Number(inputSizeEl.value);
+    if (val >= 10 && val <= 50000) {
+      inputSizeSliderEl.value = String(val);
+    }
+    syncPresetChips(val);
     clearError();
   });
 
@@ -635,10 +1008,8 @@
     statusBannerEl.textContent = `Menjalankan uji otomatis (${BATCH_SIZES.map(formatNumber).join(', ')})...`;
 
     for (const n of BATCH_SIZES) {
-      inputSizeEl.value = String(n);
-      syncPresetChips(n);
+      syncInputSize(n);
       executeBenchmark(n, scenario, order, method);
-      // Yield to browser so chart & table paint progressively
       await new Promise((resolve) => setTimeout(resolve, 60));
     }
 
@@ -665,17 +1036,30 @@
     samplePreviewEl.appendChild(emptyP);
 
     renderTable();
-    if (state.chart) {
-      state.chart.data.datasets[0].data = [];
-      state.chart.data.datasets[1].data = [];
-      state.chart.update();
-    }
+    renderChart();
 
     statusBannerEl.textContent = 'Riwayat pengujian telah dibersihkan. Siap untuk skenario baru.';
   });
 
-  // Initialize empty chart on DOM ready
+  chartScenarioFilterEl.addEventListener('change', () => {
+    state.chartFilter = chartScenarioFilterEl.value;
+    renderChart();
+  });
+
+  chartScaleBtn.addEventListener('click', () => {
+    const isLog = state.chartScale === 'logarithmic';
+    state.chartScale = isLog ? 'linear' : 'logarithmic';
+    chartScaleBtn.textContent = isLog ? 'Sumbu X: Linear' : 'Sumbu X: Logaritmik';
+    chartScaleBtn.setAttribute('aria-pressed', String(!isLog));
+    renderChart();
+  });
+
+  exportCsvBtn.addEventListener('click', exportHistoryCsv);
+
+  // Initialize simulator and empty chart on DOM ready
   window.addEventListener('DOMContentLoaded', () => {
+    state.sim.baseData = createSimSample();
+    rebuildSimSteps(true);
     renderChart();
   });
 })();

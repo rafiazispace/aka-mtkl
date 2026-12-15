@@ -7,7 +7,7 @@
   <meta name="description" content="Aplikasi web interaktif untuk membandingkan efisiensi waktu eksekusi algoritma Merge Sort Iteratif (Bottom-Up) dan Rekursif (Top-Down) pada data jumlah penduduk berdasarkan wilayah." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
   <script src="app.js" defer></script>
@@ -91,10 +91,56 @@
       </div>
     </section>
 
-    <!-- Section 2: Panel Kendali Pengujian -->
+    <!-- Section 2: Simulasi Interaktif Langkah Demi Langkah -->
+    <section class="card visualizer-section" aria-labelledby="visualizer-heading">
+      <div class="section-header">
+        <div>
+          <h2 id="visualizer-heading">Simulasi Langkah Merge Sort</h2>
+          <p class="section-subtitle">Amati perbedaan cara kerja Bottom-Up vs Top-Down pada 8 sampel wilayah</p>
+        </div>
+        <div class="segmented-control" role="tablist" aria-label="Pilih pendekatan simulasi">
+          <button type="button" class="seg-btn is-active" data-sim-mode="iterative" role="tab" aria-selected="true">
+            Iteratif (Bottom-Up)
+          </button>
+          <button type="button" class="seg-btn" data-sim-mode="recursive" role="tab" aria-selected="false">
+            Rekursif (Top-Down)
+          </button>
+        </div>
+      </div>
+
+      <div class="sim-stage">
+        <div id="sim-bars" class="sim-bars" aria-live="polite"></div>
+        <div class="sim-legend">
+          <span class="sim-legend-item"><i class="swatch swatch-default"></i> Belum diproses</span>
+          <span class="sim-legend-item"><i class="swatch swatch-left"></i> Sub-array Kiri</span>
+          <span class="sim-legend-item"><i class="swatch swatch-right"></i> Sub-array Kanan</span>
+          <span class="sim-legend-item"><i class="swatch swatch-merged"></i> Selesai Digabung</span>
+        </div>
+      </div>
+
+      <div class="sim-controls">
+        <div class="sim-btn-group">
+          <button type="button" id="sim-play-btn" class="btn btn-primary btn-sm">Putar Otomatis</button>
+          <button type="button" id="sim-step-btn" class="btn btn-secondary btn-sm">Langkah Berikutnya</button>
+          <button type="button" id="sim-shuffle-btn" class="btn btn-ghost btn-sm">Acak Sampel</button>
+          <button type="button" id="sim-reset-btn" class="btn btn-ghost btn-sm">Ulangi</button>
+        </div>
+        <div class="sim-speed-control">
+          <label for="sim-speed">Kecepatan:</label>
+          <input type="range" id="sim-speed" min="150" max="1200" step="50" value="550" />
+          <span id="sim-step-counter" class="step-counter">Langkah 0 / 0</span>
+        </div>
+      </div>
+
+      <div id="sim-narration" class="status-banner" aria-live="polite">
+        Klik <strong>Putar Otomatis</strong> atau <strong>Langkah Berikutnya</strong> untuk melihat alur eksekusi algoritma.
+      </div>
+    </section>
+
+    <!-- Section 3: Panel Kendali Pengujian -->
     <section class="card control-section" aria-labelledby="control-heading">
       <div class="section-header">
-        <h2 id="control-heading">Panel Kendali Pengujian</h2>
+        <h2 id="control-heading">Panel Kendali Pengujian Empiris</h2>
         <span class="tag">Client-Side Benchmark</span>
       </div>
 
@@ -113,7 +159,16 @@
               required
               aria-describedby="input-size-hint"
             />
-            <span id="input-size-hint" class="field-hint">Masukkan nilai antara 1 hingga 200.000 data wilayah.</span>
+            <input
+              type="range"
+              id="input-size-slider"
+              min="10"
+              max="50000"
+              step="10"
+              value="1000"
+              aria-label="Penggeser cepat ukuran input N"
+            />
+            <span id="input-size-hint" class="field-hint">Geser atau ketik nilai antara 1 hingga 200.000 data wilayah.</span>
             <div class="preset-chips" role="group" aria-label="Preset ukuran input N">
               <button type="button" class="chip-btn" data-n="10">10</button>
               <button type="button" class="chip-btn" data-n="100">100</button>
@@ -177,13 +232,12 @@
         </div>
       </form>
 
-      <!-- Live Status Banner -->
       <div id="status-banner" class="status-banner" aria-live="polite">
         Siap melakukan pengujian. Pilih konfigurasi di atas lalu klik <strong>Jalankan Pengujian</strong>.
       </div>
     </section>
 
-    <!-- Section 3: Ringkasan Hasil Terakhir & Pratinjau Data Wilayah -->
+    <!-- Section 4: Ringkasan Hasil Terakhir & Pratinjau Data Wilayah -->
     <section class="card preview-section" aria-labelledby="preview-heading">
       <div class="section-header">
         <h2 id="preview-heading">Pratinjau Data Penduduk Wilayah (Uji Terakhir)</h2>
@@ -214,16 +268,26 @@
       </div>
     </section>
 
-    <!-- Section 4: Visualisasi Grafik Running Time -->
+    <!-- Section 5: Visualisasi Grafik Running Time -->
     <section class="card chart-section" aria-labelledby="chart-heading">
       <div class="section-header">
         <div>
           <h2 id="chart-heading">Visualisasi Grafik Running Time</h2>
           <p class="section-subtitle">Pertumbuhan waktu eksekusi (ms) terhadap ukuran masukan (N)</p>
         </div>
-        <div class="chart-legend-note">
-          <span class="legend-dot dot-iterative"></span> Iteratif (Bottom-Up)
-          <span class="legend-dot dot-recursive"></span> Rekursif (Top-Down)
+        <div class="chart-toolbar">
+          <label class="inline-control" for="chart-scenario-filter">
+            <span>Filter Skenario:</span>
+            <select id="chart-scenario-filter">
+              <option value="all" selected>Semua</option>
+              <option value="average">Average Case</option>
+              <option value="best">Best Case</option>
+              <option value="worst">Worst Case</option>
+            </select>
+          </label>
+          <button type="button" id="chart-scale-btn" class="btn btn-ghost btn-sm" aria-pressed="false">
+            Sumbu X: Linear
+          </button>
         </div>
       </div>
       <div class="chart-wrapper">
@@ -231,14 +295,19 @@
       </div>
     </section>
 
-    <!-- Section 5: Tabel Perbandingan Running Time -->
+    <!-- Section 6: Tabel Perbandingan Running Time -->
     <section class="card table-section" aria-labelledby="table-heading">
       <div class="section-header">
         <div>
           <h2 id="table-heading">Tabel Perbandingan Running Time</h2>
           <p class="section-subtitle">Riwayat pengujian empiris secara real-time</p>
         </div>
-        <span id="history-count" class="badge badge-outline">0 Pengujian</span>
+        <div class="table-actions">
+          <span id="history-count" class="badge badge-outline">0 Pengujian</span>
+          <button type="button" id="export-csv-btn" class="btn btn-secondary btn-sm" disabled>
+            Unduh CSV
+          </button>
+        </div>
       </div>
 
       <div class="table-responsive">
