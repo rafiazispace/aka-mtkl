@@ -4,9 +4,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Analisis Merge Sort: Iteratif vs Rekursif — Studi Kasus Jumlah Penduduk</title>
+  <title>Analisis Merge Sort: Iteratif vs Rekursif — Studi Kasus Penduduk Kota Dunia</title>
   <meta name="description"
-    content="Aplikasi web interaktif untuk membandingkan efisiensi waktu eksekusi algoritma Merge Sort Iteratif (Bottom-Up) dan Rekursif (Top-Down) pada data jumlah penduduk berdasarkan wilayah." />
+    content="Aplikasi web interaktif untuk membandingkan efisiensi waktu eksekusi algoritma Merge Sort Iteratif (Bottom-Up) dan Rekursif (Top-Down) pada data jumlah penduduk kota dunia berdasarkan kota." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -14,6 +14,7 @@
     rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="data.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 
@@ -31,7 +32,7 @@
       </div>
       <h1>Analisis Perbandingan Efisiensi Merge Sort: Iteratif vs Rekursif</h1>
       <p class="header-subtitle">
-        Pengurutan data jumlah penduduk berdasarkan wilayah menggunakan pendekatan
+        Pengurutan data jumlah penduduk kota dunia berdasarkan kota menggunakan pendekatan
         <strong>Bottom-Up (Iteratif)</strong> <br class="desktop-break" />dan
         <span class="nowrap-phrase"><strong>Top-Down (Rekursif)</strong> dengan pengukuran empiris.</span>
       </p>
@@ -46,7 +47,7 @@
         <span class="tag">Merge Sort</span>
       </div>
       <p class="case-description">
-        Mengurutkan daftar wilayah beserta jumlah penduduknya dari populasi terkecil ke terbesar maupun sebaliknya.
+        Mengurutkan daftar kota beserta jumlah penduduknya dari populasi terkecil ke terbesar maupun sebaliknya.
         Kedua pendekatan memiliki kompleksitas waktu asimtotik yang sama secara teori, namun berbeda pada mekanisme
         eksekusi di memori: perulangan while dibandingkan tumpukan pemanggilan rekursi.
       </p>
@@ -109,7 +110,8 @@
       <div class="section-header">
         <div>
           <h2 id="visualizer-heading">Simulasi Langkah Merge Sort</h2>
-          <p class="section-subtitle">Amati perbedaan cara kerja Bottom-Up vs Top-Down pada 8 sampel wilayah</p>
+          <p class="section-subtitle">Amati perbedaan cara kerja Bottom-Up vs Top-Down pada maksimal 8 sampel dari kota
+            pilihanmu</p>
         </div>
         <div class="segmented-control" role="tablist" aria-label="Pilih pendekatan simulasi">
           <button type="button" class="seg-btn is-active" data-sim-mode="iterative" role="tab" aria-selected="true">
@@ -120,6 +122,21 @@
           </button>
         </div>
       </div>
+
+      <fieldset id="region-picker" class="region-picker">
+        <legend>Pilih Kota untuk Simulasi (maksimal 8)</legend>
+        <div class="region-tools">
+          <input type="search" id="region-search" placeholder="Cari nama kota, mis. Purwokerto"
+            aria-label="Cari kota" />
+          <select id="region-prov" aria-label="Saring negara">
+            <option value="">Semua negara</option>
+          </select>
+          <button type="button" id="region-none" class="btn btn-ghost btn-sm">Hapus semua centang</button>
+        </div>
+        <div id="region-notice" class="region-notice" role="alert" hidden></div>
+        <div id="region-list" class="region-list"></div>
+        <strong id="region-count" aria-live="polite"></strong>
+      </fieldset>
 
       <div class="sim-stage">
         <div id="sim-bars" class="sim-bars" aria-live="polite"></div>
@@ -159,22 +176,24 @@
       </div>
 
       <form id="benchmark-form" class="control-form" novalidate>
+
         <div class="form-grid">
           <div class="form-group">
             <label for="input-size">Ukuran Input (N)</label>
-            <input type="number" id="input-size" name="inputSize" min="1" max="200000" step="1" value="1000" required
+            <input type="number" id="input-size" name="inputSize" min="1" max="10000" step="1" value="1000" required
               aria-describedby="input-size-hint" />
-            <input type="range" id="input-size-slider" min="10" max="50000" step="10" value="1000"
+            <input type="range" id="input-size-slider" min="1" max="10000" step="1" value="1000"
               aria-label="Penggeser cepat ukuran input N" />
-            <span id="input-size-hint" class="field-hint">Geser atau ketik nilai antara 1 hingga 200.000 data
-              wilayah</span>
+            <span id="input-size-hint" class="field-hint">1 sampai 10.000. Data diambil acak tanpa pengulangan dari
+              160.619 kota. Waktu adalah rata-rata pengulangan minimal 25 ms</span>
             <div class="preset-chips" role="group" aria-label="Preset ukuran input N">
+              <button type="button" class="chip-btn" data-n="1">1</button>
               <button type="button" class="chip-btn" data-n="10">10</button>
               <button type="button" class="chip-btn" data-n="100">100</button>
-              <button type="button" class="chip-btn" data-n="500">500</button>
               <button type="button" class="chip-btn is-active" data-n="1000">1.000</button>
               <button type="button" class="chip-btn" data-n="5000">5.000</button>
               <button type="button" class="chip-btn" data-n="10000">10.000</button>
+
             </div>
           </div>
 
@@ -183,7 +202,7 @@
             <select id="scenario-select" name="scenario">
               <option value="average" selected>Average Case (Data Acak)</option>
               <option value="best">Best Case (Sudah Terurut)</option>
-              <option value="worst">Worst Case (Terurut Terbalik)</option>
+              <option value="worst">Worst Case (Susunan Selang-seling)</option>
             </select>
             <span class="field-hint">Menentukan kondisi awal distribusi jumlah penduduk sebelum diurutkan</span>
           </div>
@@ -194,7 +213,7 @@
               <option value="asc" selected>Terkecil ke Terbesar (Ascending)</option>
               <option value="desc">Terbesar ke Terkecil (Descending)</option>
             </select>
-            <span class="field-hint">Mengurutkan wilayah berdasarkan jumlah penduduk</span>
+            <span class="field-hint">Mengurutkan kota berdasarkan jumlah penduduk</span>
           </div>
 
           <fieldset class="form-group method-fieldset">
@@ -223,7 +242,7 @@
             Jalankan Pengujian
           </button>
           <button type="button" id="batch-btn" class="btn btn-secondary">
-            Uji Otomatis (N = 10 s.d. 10.000)
+            Uji Otomatis (N = 1 s.d. 10.000)
           </button>
           <button type="button" id="reset-btn" class="btn btn-ghost">
             Reset Data
@@ -236,10 +255,10 @@
       </div>
     </section>
 
-    <!-- Section 4: Ringkasan Hasil Terakhir & Pratinjau Data Wilayah -->
+    <!-- Section 4: Ringkasan Hasil Terakhir & Pratinjau Data Kota -->
     <section class="card preview-section reveal-section" aria-labelledby="preview-heading">
       <div class="section-header">
-        <h2 id="preview-heading">Pratinjau Data Penduduk Wilayah (Uji Terakhir)</h2>
+        <h2 id="preview-heading">Pratinjau Data Penduduk Kota (Uji Terakhir)</h2>
         <span id="validation-badge" class="badge badge-neutral">Belum ada data</span>
       </div>
 
@@ -263,7 +282,7 @@
       </div>
 
       <div id="sample-preview" class="sample-preview">
-        <p class="empty-state">Jalankan pengujian untuk melihat cuplikan data wilayah sebelum dan sesudah pengurutan.
+        <p class="empty-state">Jalankan pengujian untuk melihat cuplikan data kota sebelum dan sesudah pengurutan.
         </p>
       </div>
     </section>
@@ -338,6 +357,7 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <p>Tugas Besar Analisis Kompleksitas Algoritma (AKA) &mdash; Semester Ganjil 2026/2027</p>
+      <p>Data: GeoNames cities1000 (geonames.org), lisensi CC BY 4.0.</p>
       <p>Referensi: Cormen, T. H., Leiserson, C. E., Rivest, R. L., &amp; Stein, C. (2022). <em>Introduction to
           Algorithms</em> (4th ed.). MIT Press.</p>
     </div>

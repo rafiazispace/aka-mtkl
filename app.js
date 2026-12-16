@@ -1,32 +1,13 @@
 (function () {
   'use strict';
 
-  const REGION_PREFIXES = [
-    'Kab. Sukamaju',
-    'Kota Harapan',
-    'Kab. Lembah Hijau',
-    'Kota Pesisir',
-    'Kab. Bukit Asri',
-    'Kota Nusantara',
-    'Kab. Tanjung Baru',
-    'Kota Sentosa',
-    'Kab. Karang Indah',
-    'Kota Mandiri'
-  ];
-
-  const SIM_REGIONS = [
-    'Wil. A',
-    'Wil. B',
-    'Wil. C',
-    'Wil. D',
-    'Wil. E',
-    'Wil. F',
-    'Wil. G',
-    'Wil. H'
-  ];
-
-  const MAX_N = 200000;
-  const BATCH_SIZES = [10, 100, 500, 1000, 5000, 10000];
+  // Data asli dari data.js: total penduduk tiap kabupaten/kota
+  const ALL = DATA_WILAYAH.map(([nama, negara, total], i) => ({ id: i + 1, region: `${nama}, ${negara}`, negara, population: total }));
+  const MAX_PILIH = 8;
+  let pool = ALL.filter((d) => d.negara === 'ID').sort((a, b) => b.population - a.population).slice(0, MAX_PILIH); // hanya kota yang dicentang
+  const MAX_UJI = 10000;
+  const BATCH_SIZES = [1, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, MAX_UJI];
+  const MIN_MEASURE_MS = 25;
 
   const state = {
     history: [],
@@ -85,36 +66,44 @@
      1. Core Merge Sort Algorithms & Dataset Generator
      ========================================================================== */
 
-  function generatePopulationDataset(n, scenario, order) {
-    const dataset = new Array(n);
-    const minPop = 12500;
-    const step = Math.max(1, Math.floor(4500000 / Math.max(n, 1)));
-
-    for (let i = 0; i < n; i++) {
-      const prefix = REGION_PREFIXES[i % REGION_PREFIXES.length];
-      const regionName = `${prefix} ${String(i + 1).padStart(2, '0')}`;
-      let population;
-
-      if (scenario === 'best') {
-        population = order === 'asc'
-          ? minPop + i * step
-          : minPop + (n - 1 - i) * step;
-      } else if (scenario === 'worst') {
-        population = order === 'asc'
-          ? minPop + (n - 1 - i) * step
-          : minPop + i * step;
-      } else {
-        population = minPop + Math.floor(Math.random() * 4987500);
-      }
-
-      dataset[i] = {
-        id: i + 1,
-        region: regionName,
-        population
-      };
+  function shuffle(list) {
+    const a = list.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
     }
+    return a;
+  }
 
-    return dataset;
+  // Susunan yang memaksa perbandingan maksimum saat merge (kiri dan kanan bergantian)
+  function worstArrangement(sorted) {
+    if (sorted.length <= 1) return sorted;
+    return worstArrangement(sorted.filter((_, i) => i % 2 === 0))
+      .concat(worstArrangement(sorted.filter((_, i) => i % 2 === 1)));
+  }
+
+  // Data uji dari seluruh kota; di atas 514 data, nilai asli dipakai berulang
+  function generatePopulationDataset(n, scenario, order) {
+    const source = shuffle(ALL);
+    const sample = Array.from({ length: n }, (_, i) => ({ ...source[i % source.length], id: i + 1 }));
+    if (scenario === 'average') return shuffle(sample);
+    const dir = order === 'asc' ? 1 : -1;
+    sample.sort((a, b) => dir * (a.population - b.population));
+    return scenario === 'worst' ? worstArrangement(sample) : sample;
+  }
+
+  // Ulangi pengurutan sampai cukup lama agar terukur, lalu ambil rata-ratanya
+  function measure(sortFn, base, order) {
+    const result = sortFn(base.slice(), order); // pemanasan
+    let runs = 0;
+    const t0 = performance.now();
+    let elapsed = 0;
+    do {
+      sortFn(base.slice(), order);
+      runs++;
+      elapsed = performance.now() - t0;
+    } while (elapsed < MIN_MEASURE_MS);
+    return { result, time: elapsed / runs };
   }
 
   function shouldTakeLeft(leftItem, rightItem, order) {
@@ -229,18 +218,7 @@
      ========================================================================== */
 
   function createSimSample() {
-    const values = [78, 24, 92, 41, 63, 18, 85, 52];
-    // Shuffle values for fresh visual variety
-    for (let i = values.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      const tmp = values[i];
-      values[i] = values[j];
-      values[j] = tmp;
-    }
-    return values.map((val, idx) => ({
-      label: SIM_REGIONS[idx],
-      value: val
-    }));
+    return shuffle(pool).slice(0, 8).map((d) => ({ label: d.region, value: d.population }));
   }
 
   function cloneSimItems(items) {
@@ -256,7 +234,7 @@
         leftRange: null,
         rightRange: null,
         mergedRange: null,
-        text: 'Kondisi awal: 8 sub-array berukuran 1 siap digabungkan secara berpasangan (Bottom-Up).'
+        text: `Kondisi awal: ${n} sub-array berukuran 1 siap digabungkan secara berpasangan (Bottom-Up).`
       }
     ];
 
@@ -310,7 +288,7 @@
       leftRange: null,
       rightRange: null,
       mergedRange: [0, n - 1],
-      text: 'Selesai: Seluruh 8 wilayah telah terurut sempurna dengan pendekatan Iteratif Bottom-Up.'
+      text: `Selesai: Seluruh ${n} kota telah terurut sempurna dengan pendekatan Iteratif Bottom-Up.`
     });
 
     return steps;
@@ -383,7 +361,7 @@
       leftRange: null,
       rightRange: null,
       mergedRange: [0, n - 1],
-      text: 'Selesai: Seluruh 8 wilayah telah terurut sempurna dengan pendekatan Rekursif Top-Down.'
+      text: `Selesai: Seluruh ${n} kota telah terurut sempurna dengan pendekatan Rekursif Top-Down.`
     });
 
     return steps;
@@ -398,7 +376,7 @@
     if (!step) return;
 
     simBarsEl.textContent = '';
-    const maxVal = 100;
+    const maxVal = Math.max(...step.items.map((item) => item.value));
 
     step.items.forEach((item, idx) => {
       const col = document.createElement('div');
@@ -414,7 +392,9 @@
 
       const valLabel = document.createElement('span');
       valLabel.className = 'sim-bar-value';
-      valLabel.textContent = `${item.value}k`;
+      valLabel.textContent = item.value >= 1e6
+        ? `${(item.value / 1e6).toFixed(2).replace('.', ',')} jt`
+        : `${Math.round(item.value / 1000)} rb`;
 
       const barFill = document.createElement('div');
       barFill.className = 'sim-bar-fill';
@@ -489,7 +469,7 @@
 
   function formatMs(ms) {
     if (ms === null || ms === undefined) return '—';
-    return `${ms.toFixed(3)} ms`;
+    return `${ms.toFixed(4)} ms`;
   }
 
   function formatNumber(num) {
@@ -526,19 +506,11 @@
     let recursiveResult = null;
 
     if (method === 'iterative' || method === 'both') {
-      const iterInput = baseDataset.slice();
-      const t0 = performance.now();
-      iterativeResult = mergeSortIterative(iterInput, order);
-      const t1 = performance.now();
-      iterativeTime = t1 - t0;
+      ({ result: iterativeResult, time: iterativeTime } = measure(mergeSortIterative, baseDataset, order));
     }
 
     if (method === 'recursive' || method === 'both') {
-      const recInput = baseDataset.slice();
-      const t0 = performance.now();
-      recursiveResult = mergeSortRecursive(recInput, order);
-      const t1 = performance.now();
-      recursiveTime = t1 - t0;
+      ({ result: recursiveResult, time: recursiveTime } = measure(mergeSortRecursive, baseDataset, order));
     }
 
     let isValid = true;
@@ -570,8 +542,8 @@
       recursiveTime,
       isValid,
       validationText,
-      beforeSample: baseDataset.slice(0, 5),
-      afterSample: sortedPreview.slice(0, 5)
+      beforeSample: baseDataset.slice(0, 20),
+      afterSample: sortedPreview.slice(0, 20)
     };
 
     state.history.push(record);
@@ -587,14 +559,14 @@
     metricRecursiveEl.textContent = formatMs(record.recursiveTime);
 
     if (record.iterativeTime !== null && record.recursiveTime !== null) {
-      if (Math.abs(record.iterativeTime - record.recursiveTime) < 0.001) {
+      if (Math.abs(record.iterativeTime - record.recursiveTime) < 0.0001) {
         metricWinnerEl.textContent = 'Seimbang';
       } else if (record.iterativeTime < record.recursiveTime) {
         const diff = record.recursiveTime - record.iterativeTime;
-        metricWinnerEl.textContent = `Iteratif (-${diff.toFixed(3)} ms)`;
+        metricWinnerEl.textContent = `Iteratif (-${diff.toFixed(4)} ms)`;
       } else {
         const diff = record.iterativeTime - record.recursiveTime;
-        metricWinnerEl.textContent = `Rekursif (-${diff.toFixed(3)} ms)`;
+        metricWinnerEl.textContent = `Rekursif (-${diff.toFixed(4)} ms)`;
       }
     } else if (record.iterativeTime !== null) {
       metricWinnerEl.textContent = 'Iteratif (Tunggal)';
@@ -607,6 +579,37 @@
     validationBadgeEl.className = `badge ${record.isValid ? 'badge-valid' : 'badge-invalid'}`;
 
     renderSamplePreview(record);
+    if (!state.isRunning) animateResult(record);
+  }
+
+  // Animasi hanya dijalankan setelah pengukuran selesai, agar tidak memengaruhi waktu
+  function animateResult(record) {
+    document.getElementById('race')?.remove();
+    const race = document.createElement('div');
+    race.id = 'race';
+    const times = [['Iteratif', record.iterativeTime], ['Rekursif', record.recursiveTime]]
+      .filter(([, t]) => t !== null);
+    const max = Math.max(...times.map(([, t]) => t)) || 1;
+    times.forEach(([name, t]) => {
+      const row = document.createElement('div');
+      row.className = 'race-row';
+      const label = document.createElement('span');
+      label.textContent = name;
+      const track = document.createElement('div');
+      const bar = document.createElement('i');
+      bar.style.width = `${(t / max) * 100}%`;
+      bar.style.animationDuration = `${0.4 + (t / max) * 0.8}s`;
+      track.appendChild(bar);
+      const value = document.createElement('span');
+      value.textContent = formatMs(t);
+      row.append(label, track, value);
+      race.appendChild(row);
+    });
+    document.getElementById('summary-metrics').after(race);
+    samplePreviewEl.querySelectorAll('.preview-item').forEach((li, i) => {
+      li.classList.add('pop-in');
+      li.style.animationDelay = `${(i % 20) * 40}ms`;
+    });
   }
 
   function createPreviewList(title, items) {
@@ -646,7 +649,7 @@
     const columns = document.createElement('div');
     columns.className = 'preview-columns';
 
-    const limitNote = record.n > 5 ? ` (5 dari ${formatNumber(record.n)} wilayah)` : '';
+    const limitNote = record.n > 20 ? ` (20 dari ${formatNumber(record.n)} kota)` : '';
     columns.appendChild(createPreviewList(`Sebelum Diurutkan${limitNote}`, record.beforeSample));
     columns.appendChild(createPreviewList(`Sesudah Diurutkan${limitNote}`, record.afterSample));
 
@@ -780,7 +783,7 @@
                   return `Ukuran Input N = ${formatNumber(items[0].parsed.x)}`;
                 },
                 label(ctx) {
-                  return `${ctx.dataset.label}: ${ctx.parsed.y.toFixed(3)} ms`;
+                  return `${ctx.dataset.label}: ${ctx.parsed.y.toFixed(4)} ms`;
                 }
               }
             }
@@ -886,6 +889,7 @@
 
   function setControlsDisabled(disabled) {
     state.isRunning = disabled;
+    pickerEl.disabled = disabled;
     runBtn.disabled = disabled;
     batchBtn.disabled = disabled;
     resetBtn.disabled = disabled;
@@ -900,7 +904,7 @@
 
   function syncInputSize(val) {
     inputSizeEl.value = String(val);
-    if (val >= 10 && val <= 50000) {
+    if (val >= 1 && val <= MAX_UJI) {
       inputSizeSliderEl.value = String(val);
     }
     syncPresetChips(val);
@@ -910,6 +914,71 @@
   /* ==========================================================================
      4. Event Listeners
      ========================================================================== */
+
+  // Pemilihan kota: daftar hanya menampilkan yang dicentang + maksimal 100 hasil pencarian
+  const pickerEl = document.getElementById('region-picker');
+  const searchEl = document.getElementById('region-search');
+  const provEl = document.getElementById('region-prov');
+  const listEl = document.getElementById('region-list');
+  const countEl = document.getElementById('region-count');
+  const noticeEl = document.getElementById('region-notice');
+  const selected = new Set(pool);
+
+  const namaNegara = new Intl.DisplayNames(['id'], { type: 'region' });
+  [...new Set(ALL.map((d) => d.negara))]
+    .map((kode) => [/^[A-Z]{2}$/.test(kode) ? namaNegara.of(kode) : kode, kode])
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .forEach(([nama, kode]) => provEl.add(new Option(nama, kode)));
+  provEl.value = 'ID';
+
+  function renderList() {
+    const q = searchEl.value.trim().toLowerCase();
+    const hasil = [];
+    for (const d of ALL) {
+      if (hasil.length === 100) break;
+      if (!selected.has(d) && (provEl.value === '' || d.negara === provEl.value)
+        && d.region.toLowerCase().includes(q)) hasil.push(d);
+    }
+    listEl.textContent = '';
+    [...selected, ...hasil].forEach((d) => {
+      const label = document.createElement('label');
+      const box = document.createElement('input');
+      box.type = 'checkbox';
+      box.checked = selected.has(d);
+      box.value = d.id;
+      label.append(box, ` ${d.region} (${formatNumber(d.population)})`);
+      listEl.appendChild(label);
+    });
+  }
+
+  function applySelection() {
+    pool = [...selected];
+    countEl.textContent = `${pool.length} dari maksimal ${MAX_PILIH} kota dipilih${pool.length < 2 ? ' (pilih minimal 2)' : ''}`;
+    renderList();
+    state.sim.baseData = createSimSample();
+    if (pool.length >= 2) rebuildSimSteps(true);
+  }
+
+  searchEl.addEventListener('input', renderList);
+  searchEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') e.preventDefault(); });
+  provEl.addEventListener('change', renderList);
+  listEl.addEventListener('change', (e) => {
+    const d = ALL[Number(e.target.value) - 1];
+    const penuh = e.target.checked && selected.size >= MAX_PILIH;
+    noticeEl.hidden = !penuh;
+    if (penuh) {
+      e.target.checked = false;
+      noticeEl.textContent = `Batas maksimum ${MAX_PILIH} kota sudah tercapai. Kurangi dulu centang yang ada sebelum memilih kota lain.`;
+      return;
+    }
+    if (e.target.checked) selected.add(d); else selected.delete(d);
+    applySelection();
+  });
+  document.getElementById('region-none').addEventListener('click', () => {
+    selected.clear();
+    noticeEl.hidden = true;
+    applySelection();
+  });
 
   // Simulation events
   simModeBtns.forEach((btn) => {
@@ -969,7 +1038,7 @@
 
   inputSizeEl.addEventListener('input', () => {
     const val = Number(inputSizeEl.value);
-    if (val >= 10 && val <= 50000) {
+    if (val >= 1 && val <= MAX_UJI) {
       inputSizeSliderEl.value = String(val);
     }
     syncPresetChips(val);
@@ -981,8 +1050,8 @@
     if (state.isRunning) return;
 
     const n = Number(inputSizeEl.value);
-    if (!Number.isInteger(n) || n < 1 || n > MAX_N) {
-      showError(`Ukuran input (N) harus berupa bilangan bulat antara 1 hingga ${formatNumber(MAX_N)}.`);
+    if (!Number.isInteger(n) || n < 1 || n > MAX_UJI) {
+      showError(`Ukuran input (N) harus berupa bilangan bulat antara 1 hingga ${formatNumber(MAX_UJI)}.`);
       inputSizeEl.focus();
       return;
     }
@@ -993,6 +1062,10 @@
     const method = getSelectedMethod();
 
     const record = executeBenchmark(n, scenario, order, method);
+    document.getElementById('summary-metrics').scrollIntoView({
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      block: 'center'
+    });
     statusBannerEl.textContent = `Pengujian #${record.index} selesai: N = ${formatNumber(n)} (${getScenarioLabel(scenario)}, ${getMethodLabel(method)}) — ${record.validationText}.`;
   });
 
@@ -1015,12 +1088,14 @@
 
     statusBannerEl.textContent = `Uji otomatis selesai untuk ${BATCH_SIZES.length} ukuran input (${getScenarioLabel(scenario)}).`;
     setControlsDisabled(false);
+    animateResult(state.history[state.history.length - 1]);
   });
 
   resetBtn.addEventListener('click', () => {
     if (state.isRunning) return;
     clearError();
     state.history = [];
+    document.getElementById('race')?.remove();
 
     metricIterativeEl.textContent = '—';
     metricRecursiveEl.textContent = '—';
@@ -1032,7 +1107,7 @@
     samplePreviewEl.textContent = '';
     const emptyP = document.createElement('p');
     emptyP.className = 'empty-state';
-    emptyP.textContent = 'Jalankan pengujian untuk melihat cuplikan data wilayah sebelum dan sesudah pengurutan.';
+    emptyP.textContent = 'Jalankan pengujian untuk melihat cuplikan data kota sebelum dan sesudah pengurutan.';
     samplePreviewEl.appendChild(emptyP);
 
     renderTable();
@@ -1099,8 +1174,7 @@
   }
 
   window.addEventListener('DOMContentLoaded', () => {
-    state.sim.baseData = createSimSample();
-    rebuildSimSteps(true);
+    applySelection();
     renderChart();
     initScrollInteractions();
   });

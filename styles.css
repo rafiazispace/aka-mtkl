@@ -1021,3 +1021,186 @@ td.num-cell {
     height: 290px;
   }
 }
+
+/* Nama wilayah asli bisa panjang */
+.sim-bar-col {
+  min-width: 0;
+}
+
+.sim-bar-label {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.chip-btn[hidden] {
+  display: none;
+}
+
+/* Pemilihan wilayah */
+.region-picker {
+  border: 1px solid #A9CDB8;
+  border-radius: 10px;
+  padding: 1rem;
+  margin: 0 0 1.25rem;
+  min-width: 0;
+}
+
+.region-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-bottom: .75rem;
+}
+
+.region-tools input,
+.region-tools select {
+  flex: 1 1 12rem;
+  min-width: 0;
+  padding: .5rem;
+  font: inherit;
+}
+
+.region-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: .35rem .75rem;
+  max-height: 16rem;
+  overflow-y: auto;
+  margin-bottom: .75rem;
+}
+
+.region-list label[hidden] {
+  display: none;
+}
+
+/* Warna pemilihan wilayah mengikuti tema web */
+.region-picker {
+  background: #fff;
+  color: #123B36;
+}
+
+.region-picker legend {
+  font-weight: 600;
+  padding: 0 .4rem;
+}
+
+.region-tools input,
+.region-tools select {
+  border: 1px solid #A9CDB8;
+  border-radius: 8px;
+  background: #fff;
+  color: #123B36;
+}
+
+.region-picker input:focus-visible,
+.region-picker select:focus-visible {
+  outline: 2px solid #3E8E7E;
+  outline-offset: 2px;
+}
+
+.region-list label {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .4rem .6rem;
+  border: 1px solid #E4EEEA;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.region-list label:hover {
+  border-color: #3E8E7E;
+}
+
+.region-list label:has(input:checked) {
+  background: #E4EEEA;
+  border-color: #3E8E7E;
+  font-weight: 600;
+}
+
+.region-list label[hidden] {
+  display: none;
+}
+
+.region-list input {
+  accent-color: #3E8E7E;
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+}
+
+.region-notice {
+  background: #E4EEEA;
+  border-left: 4px solid #123B36;
+  border-radius: 8px;
+  padding: .65rem .9rem;
+  margin-bottom: .75rem;
+  font-weight: 600;
+}
+
+.region-notice[hidden] {
+  display: none;
+}
+
+/* Animasi hasil pengujian */
+#race {
+  margin: 1rem 0;
+  display: grid;
+  gap: .5rem;
+}
+
+.race-row {
+  display: grid;
+  grid-template-columns: 5rem 1fr 7rem;
+  align-items: center;
+  gap: .75rem;
+  color: #123B36;
+  font-weight: 600;
+}
+
+.race-row div {
+  background: #E4EEEA;
+  border-radius: 99px;
+  height: .9rem;
+  overflow: hidden;
+}
+
+.race-row i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: #3E8E7E;
+  transform-origin: left;
+  animation: race-grow ease-out both;
+}
+
+.race-row+.race-row i {
+  background: #123B36;
+}
+
+.pop-in {
+  animation: pop-in .35s ease-out both;
+}
+
+@keyframes race-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .race-row i,
+  .pop-in {
+    animation: none;
+  }
+}
