@@ -5,8 +5,8 @@
   const ALL = DATA_WILAYAH.map(([nama, negara, total], i) => ({ id: i + 1, region: `${nama}, ${negara}`, negara, population: total }));
   const MAX_PILIH = 8;
   let pool = ALL.filter((d) => d.negara === 'ID').sort((a, b) => b.population - a.population).slice(0, MAX_PILIH); // hanya kota yang dicentang
-  const MAX_UJI = 10000;
-  const BATCH_SIZES = [1, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, MAX_UJI];
+  const MAX_UJI = ALL.length; // seluruh dataset
+  const BATCH_SIZES = [1, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 100000, MAX_UJI];
   const MIN_MEASURE_MS = 25;
 
   const state = {
@@ -83,10 +83,21 @@
   }
 
   // Data uji dari seluruh kota; di atas 514 data, nilai asli dipakai berulang
+  // Fisher-Yates parsial: hanya mengacak n elemen yang dibutuhkan, O(n)
+  const urutanAcak = Uint32Array.from(ALL, (_, i) => i);
+  function ambilAcak(n) {
+    return Array.from({ length: n }, (_, i) => {
+      const j = i + Math.floor(Math.random() * (urutanAcak.length - i));
+      const t = urutanAcak[i];
+      urutanAcak[i] = urutanAcak[j];
+      urutanAcak[j] = t;
+      return ALL[urutanAcak[i]];
+    });
+  }
+
   function generatePopulationDataset(n, scenario, order) {
-    const source = shuffle(ALL);
-    const sample = Array.from({ length: n }, (_, i) => ({ ...source[i % source.length], id: i + 1 }));
-    if (scenario === 'average') return shuffle(sample);
+    const sample = ambilAcak(n);
+    if (scenario === 'average') return sample;
     const dir = order === 'asc' ? 1 : -1;
     sample.sort((a, b) => dir * (a.population - b.population));
     return scenario === 'worst' ? worstArrangement(sample) : sample;
@@ -102,7 +113,7 @@
       sortFn(base.slice(), order);
       runs++;
       elapsed = performance.now() - t0;
-    } while (elapsed < MIN_MEASURE_MS);
+    } while (elapsed < MIN_MEASURE_MS || runs < 3); // minimal 3 kali untuk N besar
     return { result, time: elapsed / runs };
   }
 
@@ -959,7 +970,11 @@
     if (pool.length >= 2) rebuildSimSteps(true);
   }
 
-  searchEl.addEventListener('input', renderList);
+  let jedaCari;
+  searchEl.addEventListener('input', () => {
+    clearTimeout(jedaCari);
+    jedaCari = setTimeout(renderList, 200); // tunggu selesai mengetik
+  });
   searchEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') e.preventDefault(); });
   provEl.addEventListener('change', renderList);
   listEl.addEventListener('change', (e) => {
@@ -1155,7 +1170,8 @@
     function updateScrollProgress() {
       const docHeight = document.documentElement.scrollHeight - window.innerHeight;
       const pct = docHeight > 0 ? Math.min(1, Math.max(0, window.scrollY / docHeight)) : 0;
-      document.documentElement.style.setProperty('--scroll-pct', pct.toFixed(4));
+      const bar = document.querySelector('.scroll-progress');
+      if (bar) bar.style.setProperty('--scroll-pct', pct.toFixed(4));
       ticking = false;
     }
 

@@ -180,12 +180,13 @@
         <div class="form-grid">
           <div class="form-group">
             <label for="input-size">Ukuran Input (N)</label>
-            <input type="number" id="input-size" name="inputSize" min="1" max="10000" step="1" value="1000" required
+            <input type="number" id="input-size" name="inputSize" min="1" max="160619" step="1" value="1000" required
               aria-describedby="input-size-hint" />
-            <input type="range" id="input-size-slider" min="1" max="10000" step="1" value="1000"
+            <input type="range" id="input-size-slider" min="1" max="160619" step="1" value="1000"
               aria-label="Penggeser cepat ukuran input N" />
-            <span id="input-size-hint" class="field-hint">1 sampai 10.000. Data diambil acak tanpa pengulangan dari
-              160.619 kota. Waktu adalah rata-rata pengulangan minimal 25 ms</span>
+            <span id="input-size-hint" class="field-hint">1 sampai 160.619 (seluruh dataset). Data diambil acak tanpa
+              pengulangan dari 160.619 kota. Waktu adalah rata-rata minimal 3 kali pengurutan (paling sedikit 25
+              ms)</span>
             <div class="preset-chips" role="group" aria-label="Preset ukuran input N">
               <button type="button" class="chip-btn" data-n="1">1</button>
               <button type="button" class="chip-btn" data-n="10">10</button>
@@ -193,6 +194,8 @@
               <button type="button" class="chip-btn is-active" data-n="1000">1.000</button>
               <button type="button" class="chip-btn" data-n="5000">5.000</button>
               <button type="button" class="chip-btn" data-n="10000">10.000</button>
+              <button type="button" class="chip-btn" data-n="100000">100.000</button>
+              <button type="button" class="chip-btn" data-n="160619">160.619 (semua)</button>
 
             </div>
           </div>
@@ -242,7 +245,7 @@
             Jalankan Pengujian
           </button>
           <button type="button" id="batch-btn" class="btn btn-secondary">
-            Uji Otomatis (N = 1 s.d. 10.000)
+            Uji Otomatis (N = 1 s.d. 160.619)
           </button>
           <button type="button" id="reset-btn" class="btn btn-ghost">
             Reset Data
