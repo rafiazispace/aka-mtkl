@@ -66,4 +66,3 @@ Aplikasi ini dibangun menggunakan arsitektur **Frontend-only (Static Web)** tanp
 ## 📚 Referensi
 
 - Cormen, T. H., Leiserson, C. E., Rivest, R. L., & Stein, C. (2022). *Introduction to Algorithms* (4th ed.). MIT Press.
-- [Tambahkan referensi jurnal atau buku lain yang digunakan dalam laporan].
