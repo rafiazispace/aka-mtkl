@@ -1,4 +1,4 @@
-# [Judul Studi Kasus: Contoh - Analisis Perbandingan Efisiensi Algoritma Pencarian Biner Iteratif vs Rekursif]
+# Judul Studi Kasus: Contoh - Analisis Perbandingan Efisiensi Algoritma Pencarian Biner Iteratif vs Rekursif
 
 Proyek ini dibuat untuk memenuhi Tugas Besar mata kuliah **Analisis Kompleksitas Algoritma (AKA)** Semester Ganjil 2026/2027. Aplikasi berbasis web ini dirancang untuk membandingkan efisiensi waktu eksekusi (*running time*) secara empiris antara pendekatan **Iteratif** dan **Rekursif** dalam menyelesaikan studi kasus permasalahan tertentu.
 
